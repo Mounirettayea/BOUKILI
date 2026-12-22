@@ -101,11 +101,11 @@ nav a:hover{color:#999}
 
 .car-card:hover img{transform:scale(1.06)}
 .car-tag{position:absolute;top:15px;left:15px;background:#fff;padding:7px 11px;font-size:8px;font-weight:800;letter-spacing:1.5px}
-.car-info{padding:23px}
+.car-info{padding:23px}.car-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}.car-heading h3{margin:0;min-width:0}.car-title-price{flex-shrink:0;white-space:nowrap;font-size:18px;color:#b20f2d}.car-title-price small{font-size:10px;color:#888}
 .car-info h3{font-family:'Playfair Display',serif;font-size:23px;font-weight:600}
 .car-meta{display:flex;gap:15px;color:#777;font-size:10px;margin:14px 0 20px;flex-wrap:wrap}
 .discount-spec{display:block!important;visibility:visible!important;opacity:1!important;clear:both;width:100%;box-sizing:border-box;margin:12px 0 18px;padding:14px 15px;background:#f3f3f1;border:1px solid #deded9;border-left:4px solid #111;border-radius:3px;color:#333;font-size:12px;line-height:2;position:relative;z-index:1}.discount-spec strong{display:block;color:#111;font-size:12px;font-weight:800;letter-spacing:.3px;margin-bottom:5px}
-.car-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #eee;padding-top:17px}
+.car-bottom{display:flex;align-items:center;justify-content:stretch;gap:12px;border-top:1px solid #eee;padding-top:17px}.car-bottom .book-car{width:100%;flex:1;min-height:66px;font-size:17px;letter-spacing:.7px;border-radius:10px}
 .price{font-size:22px;font-weight:800}
 .price small{font-size:10px;color:#888;font-weight:500}
 .book-car{border:0;background:#b20f2d;color:#fff;padding:16px 24px;min-height:52px;min-width:150px;border-radius:8px;font-size:13px;font-weight:800;letter-spacing:.5px;box-shadow:0 5px 14px #b20f2d24;transition:transform .2s,background .2s}.book-car:hover{background:#8f0c24;transform:translateY(-2px)}
@@ -152,7 +152,7 @@ footer h4{font-size:10px;letter-spacing:2px;margin-bottom:18px}
  .logo-text{font-size:14px}.hero{min-height:590px}.hero-content{padding:70px 7%}
  .booking-wrap{width:92%;margin-top:-25px}.booking-bar{grid-template-columns:1fr 1fr;padding:18px;gap:15px}
  .booking-bar button{grid-column:span 2}.cars{grid-template-columns:1fr}
- .car-image{height:240px}.book-car{flex:1;min-width:0;min-height:56px;font-size:14px;padding:16px 12px}.car-bottom .price{flex-shrink:0}.about{grid-template-columns:1fr}.about-image{height:280px;order:2}
+ .car-image{height:240px}.book-car{flex:1;min-width:0;min-height:56px;font-size:14px;padding:16px 12px}.car-title-price{font-size:16px}.car-bottom .book-car{min-height:70px;font-size:18px}.about{grid-template-columns:1fr}.about-image{height:280px;order:2}
  .services{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr;gap:30px}
  .footer-bottom{gap:15px;flex-direction:column}.features{gap:10px}
 }
@@ -337,10 +337,10 @@ function renderCars(){
   <div class="car-image" data-gallery-id="${escapeHtml(c.id)}">${c.photos.length?'<img class="car-gallery-img" src="'+escapeHtml(c.photos[0])+'" alt="'+escapeHtml(c.name)+'" loading="lazy">':'<div style="height:100%;display:grid;place-items:center;background:#f0f0f0;color:#888;font-size:10px;letter-spacing:2px">PHOTO À AJOUTER</div>'}
   ${c.photos.length>1?'<button class="gallery-arrow gallery-prev" type="button" aria-label="Photo précédente" onclick="changeCarPhoto(\''+String(c.id)+'\',-1,event)">‹</button><button class="gallery-arrow gallery-next" type="button" aria-label="Photo suivante" onclick="changeCarPhoto(\''+String(c.id)+'\',1,event)">›</button><span class="gallery-count">1 / '+c.photos.length+'</span>':''}
   <span class="car-tag">BOUKILI'S CARS</span></div>
-  <div class="car-info"><h3>${escapeHtml(c.name)}</h3>
+  <div class="car-info"><div class="car-heading"><h3>${escapeHtml(c.name)}</h3><div class="price car-title-price">${c.price} DH <small>/ ${translations[currentLang].day}</small></div></div>
   <div class="car-meta"><span>⚙ ${escapeHtml(c.gear)}</span><span>⛽ ${escapeHtml(c.fuel)}</span><span>♙ ${escapeHtml(c.seats)} places</span>${c.year?'<span>'+c.year+'</span>':''}</div>
   ${Math.abs(Number(c.price)-300)<0.01?'<div class="discount-spec"><strong>'+(currentLang==='ar'?'أسعار حسب مدة الكراء':currentLang==='en'?'Long-stay rates':'Tarifs dégressifs')+'</strong>'+(currentLang==='ar'?'من يوم إلى 4 أيام: 300 درهم/اليوم<br>من 5 إلى 10 أيام: 275 درهم/اليوم<br>أكثر من 10 أيام: 250 درهم/اليوم':currentLang==='en'?'1–4 days: 300 DH/day<br>5–10 days: 275 DH/day<br>More than 10 days: 250 DH/day':'1 à 4 jours : 300 DH/jour<br>5 à 10 jours : 275 DH/jour<br>Plus de 10 jours : 250 DH/jour')+'</div>':Math.abs(Number(c.price)-600)<0.01?'<div class="discount-spec"><strong>'+(currentLang==='ar'?'أسعار حسب مدة الكراء':currentLang==='en'?'Long-stay rates':'Tarifs dégressifs')+'</strong>'+(currentLang==='ar'?'من يوم إلى 10 أيام: 600 درهم/اليوم<br>من 11 إلى 15 يوم: 550 درهم/اليوم<br>أكثر من 15 يوم: 500 درهم/اليوم':currentLang==='en'?'1–10 days: 600 DH/day<br>11–15 days: 550 DH/day<br>More than 15 days: 500 DH/day':'1 à 10 jours : 600 DH/jour<br>11 à 15 jours : 550 DH/jour<br>Plus de 15 jours : 500 DH/jour')+'</div>':''}
-  <div class="car-bottom"><div class="price">${c.price} DH <small>/ ${translations[currentLang].day}</small></div>
+  <div class="car-bottom">
   <button class="book-car" onclick="openBooking('${String(c.id)}')">${translations[currentLang].book}</button></div></div>
  </article>`).join("");
 }

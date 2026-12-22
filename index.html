@@ -296,17 +296,24 @@ function carCategory(v){
 }
 async function loadCarsFromDatabase(){
  const host=SUPABASE_URL+'/rest/v1/';
- const [vr,pr]=await Promise.all([
-  fetch(host+'boukili_vehicles?select=id,brand,model,year,daily_price,fuel,transmission,seats,doors,color,description,availability_status,is_published&is_published=eq.true&availability_status=eq.available&order=created_at.desc',{headers:apiHeaders,cache:'no-store'}),
-  fetch(host+'boukili_vehicle_photos?select=vehicle_id,photo_url,is_main,sort_order&order=sort_order.asc',{headers:apiHeaders,cache:'no-store'})
- ]);
- if(!vr.ok)throw new Error('تعذر تحميل السيارات من قاعدة البيانات ('+vr.status+').');
- if(!pr.ok)throw new Error('تعذر تحميل صور السيارات ('+pr.status+').');
- const vehicles=await vr.json(),photos=await pr.json();
+ const vehiclesResponse=await fetch(host+'boukili_vehicles?select=id,brand,model,year,daily_price,fuel,transmission,seats,doors,color,description,availability_status,is_published&is_published=eq.true&availability_status=eq.available&order=created_at.desc',{headers:apiHeaders,cache:'no-store'});
+ if(!vehiclesResponse.ok)throw new Error('تعذر تحميل السيارات من قاعدة البيانات ('+vehiclesResponse.status+').');
+ const vehicles=await vehiclesResponse.json();
+ // الصور اختيارية: تعطل طلب الصور ما خاصوش يمنع عرض السيارات.
+ let photos=[];
+ try{
+  const photosResponse=await fetch(host+'boukili_vehicle_photos?select=vehicle_id,photo_url,is_main,sort_order&order=sort_order.asc',{headers:apiHeaders,cache:'no-store'});
+  if(photosResponse.ok)photos=await photosResponse.json();
+  else console.warn('تعذر تحميل صور السيارات ('+photosResponse.status+'). سيتم عرض السيارات بدون صور.');
+ }catch(photoError){
+  console.warn('تعذر الاتصال بجدول صور السيارات. سيتم عرض السيارات بدون صور.',photoError);
+ }
+ if(!Array.isArray(vehicles))throw new Error('استجابة السيارات من قاعدة البيانات غير صالحة.');
+ if(!Array.isArray(photos))photos=[];
  cars=vehicles.map(v=>{
-  const vehiclePhotos=photos.filter(x=>x.vehicle_id===v.id).sort((a,b)=>(Number(b.is_main)-Number(a.is_main))||a.sort_order-b.sort_order);
+  const vehiclePhotos=photos.filter(x=>x.vehicle_id===v.id).sort((a,b)=>(Number(b.is_main)-Number(a.is_main))||Number(a.sort_order||0)-Number(b.sort_order||0));
   carPhotoIndexes[v.id]=0;
-  return {id:v.id,name:[v.brand,v.model].filter(Boolean).join(' '),cat:carCategory(v),price:Number(v.daily_price||0),gear:v.transmission||'—',fuel:v.fuel||'—',seats:v.seats||'—',year:v.year,photos:vehiclePhotos.map(p=>p.photo_url),img:vehiclePhotos[0]?.photo_url||'',color:v.color||''};
+  return {id:v.id,name:[v.brand,v.model].filter(Boolean).join(' '),cat:carCategory(v),price:Number(v.daily_price||0),gear:v.transmission||'—',fuel:v.fuel||'—',seats:v.seats||'—',year:v.year,photos:vehiclePhotos.map(p=>p.photo_url).filter(Boolean),img:vehiclePhotos[0]?.photo_url||'',color:v.color||''};
  });
  renderCars();
 }

@@ -8,6 +8,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         admin: 'admin/index.html',
+        landing: 'landing.html',
       },
     },
   },

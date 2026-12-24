@@ -74,7 +74,7 @@ input:focus{border-color:#777}
    <label for="startDate">DATE DE DÉBUT DE LOCATION</label>
    <input id="startDate" type="date" required>
    <label for="duration">NOMBRE DE JOURS</label>
-   <input id="duration" type="number" min="1" max="365" step="1" value="1" inputmode="numeric">
+   <input id="duration" type="number" min="2" step="1" value="2" inputmode="numeric">
    <div class="price-box">
     <div class="price-line"><span>Prix par jour</span><strong id="dailyRate">— DH</strong></div>
     <div class="price-line"><span>Durée</span><strong id="daysLabel">1 jour</strong></div>
@@ -105,16 +105,31 @@ function rateFor(days){
 }
 function updatePrice(){
  const field=document.getElementById('duration');
- let days=Math.floor(Number(field.value));
- if(!Number.isFinite(days)||days<1)days=1;
- if(days>365)days=365;
- field.value=days;
+ const raw=field.value.trim();
+ if(raw===''){
+  document.getElementById('dailyRate').textContent='— DH';
+  document.getElementById('daysLabel').textContent='—';
+  document.getElementById('totalPrice').textContent='— DH';
+  return null;
+ }
+ let days=Math.floor(Number(raw));
+ if(!Number.isFinite(days)||days<2){
+  document.getElementById('dailyRate').textContent='— DH';
+  document.getElementById('daysLabel').textContent='Minimum 2 jours';
+  document.getElementById('totalPrice').textContent='— DH';
+  return null;
+ }
+ field.value=String(days);
  const rate=rateFor(days),total=rate*days;
  document.getElementById('dailyRate').textContent=money(rate);
  document.getElementById('daysLabel').textContent=days+(days===1?' jour':' jours');
  document.getElementById('totalPrice').textContent=money(total);
  return {days,rate,total};
 }
+document.getElementById('duration').addEventListener('blur',()=>{
+ const field=document.getElementById('duration');
+ if(!field.value.trim()||Number(field.value)<2){field.value='2';updatePrice();}
+});
 async function loadVehicle(){
  if(!carId)throw new Error('Aucun véhicule sélectionné.');
  const q=new URLSearchParams({select:'id,brand,model,year,daily_price,fuel,transmission,seats,color,description',id:'eq.'+carId,is_published:'eq.true',availability_status:'eq.available'});
@@ -153,7 +168,9 @@ document.getElementById('sendWhatsapp').addEventListener('click',()=>{
  const startDate=startDateField.value;
  if(!name||!phone||!city||!startDate){alert('Veuillez remplir votre nom, téléphone, date de début et lieu de remise du véhicule.');return;}
  if(startDate<localToday){alert('La date de début ne peut pas être dans le passé.');return;}
- const {days,rate,total}=updatePrice();
+ const pricing=updatePrice();
+ if(!pricing){alert('Veuillez saisir un nombre de jours égal ou supérieur à 2.');document.getElementById('duration').focus();return;}
+ const {days,rate,total}=pricing;
  const carName=[vehicle.brand,vehicle.model].filter(Boolean).join(' ');
  const message=[
   "Bonjour BOUKILI'S CARS, je souhaite réserver ce véhicule :",

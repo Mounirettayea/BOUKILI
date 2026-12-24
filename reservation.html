@@ -127,7 +127,8 @@ async function loadVehicle(){
  photos.sort((a,b)=>(Number(b.is_main)-Number(a.is_main))||Number(a.sort_order||0)-Number(b.sort_order||0));
  const photo=photos.find(p=>p.photo_url)?.photo_url;
  if(photo){document.getElementById('carPhoto').src=photo;}else{document.getElementById('photoBox').innerHTML='<div style="height:100%;display:grid;place-items:center;color:#888;font-size:11px;letter-spacing:2px">PHOTO NON DISPONIBLE</div>';}
- document.getElementById('carPhoto').alt=[vehicle.brand,vehicle.model].filter(Boolean).join(' ');
+ const photoElement=document.getElementById('carPhoto');
+ if(photoElement)photoElement.alt=[vehicle.brand,vehicle.model].filter(Boolean).join(' ');
  document.getElementById('carName').textContent=[vehicle.brand,vehicle.model].filter(Boolean).join(' ');
  const specs=[vehicle.year,vehicle.transmission,vehicle.fuel,vehicle.seats?vehicle.seats+' places':null,vehicle.color].filter(Boolean);
  document.getElementById('carSpecs').innerHTML=specs.map(s=>'<span>'+String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</span>').join('');

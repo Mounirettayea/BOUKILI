@@ -71,6 +71,8 @@ input:focus{border-color:#777}
   <section class="panel form-panel">
    <h2>Durée de location</h2>
    <p class="hint">Indiquez le nombre de jours souhaité. Le tarif et le montant total seront calculés automatiquement.</p>
+   <label for="startDate">DATE DE DÉBUT DE LOCATION</label>
+   <input id="startDate" type="date" required>
    <label for="duration">NOMBRE DE JOURS</label>
    <input id="duration" type="number" min="1" max="365" step="1" value="1" inputmode="numeric">
    <div class="price-box">
@@ -82,8 +84,8 @@ input:focus{border-color:#777}
    <input id="customerName" type="text" autocomplete="name" placeholder="Nom complet">
    <label for="customerPhone">TÉLÉPHONE</label>
    <input id="customerPhone" type="tel" autocomplete="tel" placeholder="Votre numéro">
-   <label for="pickupCity">VILLE DE RÉCUPÉRATION</label>
-   <input id="pickupCity" type="text" placeholder="Ville">
+   <label for="pickupCity">LIEU DE REMISE DU VÉHICULE</label>
+   <input id="pickupCity" type="text" placeholder="Ville ou adresse souhaitée" required>
    <button class="whatsapp" id="sendWhatsapp" type="button">ENVOYER LA DEMANDE SUR WHATSAPP</button>
    <p class="hint" style="margin:12px 0 0">La réservation sera envoyée comme demande sur WhatsApp. Elle sera confirmée par notre équipe.</p>
   </section>
@@ -138,23 +140,31 @@ async function loadVehicle(){
  updatePrice();
 }
 document.getElementById('duration').addEventListener('input',updatePrice);
+const startDateField=document.getElementById('startDate');
+const today=new Date();
+const localToday=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+startDateField.min=localToday;
+startDateField.value=localToday;
 document.getElementById('sendWhatsapp').addEventListener('click',()=>{
  if(!vehicle)return;
  const name=document.getElementById('customerName').value.trim();
  const phone=document.getElementById('customerPhone').value.trim();
  const city=document.getElementById('pickupCity').value.trim();
- if(!name||!phone||!city){alert('Veuillez remplir votre nom, téléphone et ville.');return;}
+ const startDate=startDateField.value;
+ if(!name||!phone||!city||!startDate){alert('Veuillez remplir votre nom, téléphone, date de début et lieu de remise du véhicule.');return;}
+ if(startDate<localToday){alert('La date de début ne peut pas être dans le passé.');return;}
  const {days,rate,total}=updatePrice();
  const carName=[vehicle.brand,vehicle.model].filter(Boolean).join(' ');
  const message=[
   "Bonjour BOUKILI'S CARS, je souhaite réserver ce véhicule :",
   'Véhicule : '+carName,
+  'Date de début : '+startDate,
   'Durée : '+days+' jours',
   'Prix par jour : '+rate+' DH',
   'Prix total estimé : '+total+' DH',
   'Nom : '+name,
   'Téléphone : '+phone,
-  'Ville de récupération : '+city
+  'Lieu de remise du véhicule : '+city
  ].join('\n');
  window.open('https://wa.me/212663547417?text='+encodeURIComponent(message),'_blank','noopener');
 });

@@ -99,7 +99,7 @@ const carId=new URLSearchParams(location.search).get('car');
 let vehicle=null,basePrice=0;
 const money=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(n)+' DH';
 function rateFor(days){
- if(Math.abs(basePrice-325)<0.01){if(days>20)return 250;if(days>=5)return 300;return 325;}
+ if(Math.abs(basePrice-325)<0.01){if(days>20)return 250;if(days>=11)return 275;if(days>=5)return 300;return 325;}
  if(Math.abs(basePrice-350)<0.01){if(days>10)return 300;if(days>=5)return 325;return 350;}
  if(Math.abs(basePrice-300)<0.01){if(days>10)return 250;if(days>=5)return 275;}
  if(Math.abs(basePrice-600)<0.01){if(days>15)return 500;if(days>=11)return 550;}

@@ -1,8 +1,8 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 
 const supabase = createClient(
-  'https://mbjgirwuqzcjrllnokzj.supabase.co',
-  'sb_publishable_gEivTgSBsntxUkkJc3h9AA_-cmDpszh',
+  'https://dcmfdmafzxgtbqjsqkfd.supabase.co',
+  'sb_publishable_1YgGs_FbCGuJVj69UhQCCw_cpuHjauD',
   { auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false } }
 );
 const $ = (id) => document.getElementById(id);
@@ -161,7 +161,7 @@ $('vehicleForm').addEventListener('submit',async e=>{
       if(ins.error)throw ins.error;
     }
     const keptUrls=new Set(finalItems.map(p=>p.url));
-    const storagePrefix='https://mbjgirwuqzcjrllnokzj.supabase.co/storage/v1/object/public/'+PHOTO_BUCKET+'/';
+    const storagePrefix='https://dcmfdmafzxgtbqjsqkfd.supabase.co/storage/v1/object/public/'+PHOTO_BUCKET+'/';
     const obsolete=previous.map(p=>p.photo_url).filter(url=>url.startsWith(storagePrefix)&&!keptUrls.has(url)).map(url=>decodeURIComponent(url.slice(storagePrefix.length)));
     if(obsolete.length)await supabase.storage.from(PHOTO_BUCKET).remove(obsolete);
     $('vehicleDialog').close();notice('تم حفظ السيارة والصور بنجاح.');await loadAll();
